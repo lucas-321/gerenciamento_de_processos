@@ -1,6 +1,6 @@
-<!-- <?php include('utils/calendario_vistorias.php'); ?> -->
+<?php include('utils/calendario_vistorias.php'); ?>
 
-<?php include('utils/process_filter.php'); ?>
+<?php include('utils/survey_filter.php'); ?>
 
 <div class="list-model">
     <ul class="list-title">

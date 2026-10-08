@@ -191,7 +191,8 @@
 
                         <li>
                             <form id='cadastroForm' method='POST' action='editar_certidao.php'>
-                                <input type='hidden' name='id' value='$certidao_id'>
+                                <input type='hidden' name='id' value='{$dados['id']}'>
+                                <input type='hidden' name='certidao_id' value='$certidao_id'>
                                 <div class='form-group button'>
                                     <button class='list-btn blue-btn' type='submit'>Editar</button>
                                 </div>

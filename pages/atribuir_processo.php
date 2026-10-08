@@ -154,6 +154,7 @@
         <?php
             }
 
+            include('utils/process_file.php');
             include('utils/history_list.php');
             
             if(isset($tipo_atual)) {

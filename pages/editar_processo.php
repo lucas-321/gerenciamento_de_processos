@@ -13,6 +13,71 @@
   <link rel="stylesheet" href="../css/modal.css">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 
+  <style>
+  .arquivos-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+  }
+
+  .arquivo-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: #f8f8f8;
+  }
+
+  .arquivo-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+  }
+
+  .arquivo-info strong {
+      display: block;
+      word-break: break-word;
+  }
+
+  .arquivo-info small {
+      display: block;
+      color: #777;
+      margin-top: 3px;
+  }
+
+  .arquivo-acoes {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+  }
+
+  .sem-arquivos {
+      color: #777;
+      margin: 10px 0;
+  }
+
+  @media (max-width: 600px) {
+
+      .arquivo-item {
+          flex-direction: column;
+          align-items: stretch;
+      }
+
+      .arquivo-acoes {
+          width: 100%;
+      }
+
+      .arquivo-acoes .form-btn {
+          flex: 1;
+      }
+  }
+  </style>
+
 </head>
 <body>
 
@@ -57,6 +122,34 @@
 
         }
 
+        // Arquivos
+        $arquivos_processo = [];
+
+        $id_processo = (int) $_POST['id'];
+
+        $stmtArquivos = $conexao->prepare("
+            SELECT
+                id,
+                nome_original,
+                nome_arquivo,
+                caminho,
+                created_at
+            FROM processos_arquivos
+            WHERE processo_id = ?
+            ORDER BY id DESC
+        ");
+
+        $stmtArquivos->bind_param("i", $id_processo);
+        $stmtArquivos->execute();
+
+        $resultArquivos = $stmtArquivos->get_result();
+
+        while ($arquivo = $resultArquivos->fetch_assoc()) {
+            $arquivos_processo[] = $arquivo;
+        }
+
+        $stmtArquivos->close();
+
   ?>
 
   <div class="content">
@@ -67,7 +160,7 @@
               <li>Edição de Processo</li>
           </ul>
 
-          <form id="cadastroForm">
+          <form id="cadastroForm" enctype="multipart/form-data">
 
             <input type="hidden" name="id" value="<?php echo $_POST['id']; ?>">
             <input type="hidden" name="nome_assunto" value="<?php echo $nome_assunto; ?>">
@@ -168,6 +261,110 @@
               <label for="observacoes">Observações</label>
               <textarea id="observacoes" name="observacoes" placeholder="Observações"><?php echo "$observacoes";?></textarea>
             </div>
+
+            <!-- Arquivos -->
+            <div class="form-group">
+
+                <label>Arquivos do Processo</label>
+
+                <?php if (!empty($arquivos_processo)): ?>
+
+                    <div class="arquivos-lista">
+
+                        <?php foreach ($arquivos_processo as $arquivo): ?>
+
+                            <div class="arquivo-item" id="arquivo-<?php echo $arquivo['id']; ?>">
+
+                                <div class="arquivo-info">
+
+                                    <span class="material-icons">
+                                        description
+                                    </span>
+
+                                    <div>
+                                        <strong>
+                                            <?php
+                                            echo htmlspecialchars(
+                                                $arquivo['nome_original'],
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            );
+                                            ?>
+                                        </strong>
+
+                                        <small>
+                                            <?php
+                                            echo date(
+                                                'd/m/Y H:i',
+                                                strtotime($arquivo['created_at'])
+                                            );
+                                            ?>
+                                        </small>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="arquivo-acoes">
+
+                                    <a
+                                        href="../api/baixar_arquivo_processo.php?id=<?php echo $arquivo['id']; ?>"
+                                        target="_blank"
+                                        class="form-btn green-btn"
+                                    >
+                                        Visualizar
+                                    </a>
+
+                                    <button
+                                        type="button"
+                                        class="form-btn red-btn"
+                                        onclick="excluirArquivo(<?php echo $arquivo['id']; ?>)"
+                                    >
+                                        Remover
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        <?php endforeach; ?>
+
+                    </div>
+
+                <?php else: ?>
+                  <div style="margin: 0 1rem;">
+                    <p class="sem-arquivos">
+                        Nenhum arquivo anexado a este processo.
+                    </p>
+                  </div>
+
+                <?php endif; ?>
+
+
+                <div class="form-group" style="margin-top: 15px;">
+
+                    <label for="arquivos">
+                        Adicionar novos arquivos
+                    </label>
+
+                    <input
+                        type="file"
+                        name="arquivos[]"
+                        id="arquivos"
+                        multiple
+                    >
+
+                    <div style="margin: 0 1rem;">
+                      <small>
+                          Você pode selecionar vários arquivos.
+                          Limite de 10 MB por arquivo.
+                      </small>
+                    </div>
+
+                </div>
+
+            </div>
+            <!-- Fim arquivos -->
 
             <div class="form-group button">
               <button class="form-btn red-btn" type="submit">Salvar</button>
@@ -304,6 +501,46 @@
     if(<?php echo $categoria; ?> > 3){
       alert("Somente administradores podem alterar números de protocolo, favor converse com o seu gerente.");
     }
+  }
+
+  function excluirArquivo(id) {
+
+      if (!confirm("Deseja realmente remover este arquivo?")) {
+          return;
+      }
+
+      const formData = new FormData();
+
+      formData.append("id", id);
+
+      fetch("../api/excluir_arquivo_processo.php", {
+          method: "POST",
+          body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+
+          alert(data.mensagem);
+
+          if (data.sucesso) {
+
+              const elemento =
+                  document.getElementById("arquivo-" + id);
+
+              if (elemento) {
+                  elemento.remove();
+              }
+          }
+
+      })
+      .catch(err => {
+
+          console.error(err);
+
+          alert(
+              "Erro ao remover o arquivo."
+          );
+      });
   }
   </script>
   <script src="../js/modal.js"></script>

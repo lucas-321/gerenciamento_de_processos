@@ -87,7 +87,7 @@
             INNER JOIN assuntos ON processos.assunto = assuntos.id
             INNER JOIN usuarios ON usuarios.id = certidoes.criado_por
             INNER JOIN agentes ON usuarios.agente_id = agentes.id
-            WHERE certidoes.id = $_POST[id]";
+            WHERE certidoes.id = $_POST[certidao_id]";
 
         $result = mysqli_query($conexao, $sql);
 

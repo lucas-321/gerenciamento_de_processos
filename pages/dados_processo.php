@@ -46,6 +46,7 @@
     <div class="form-model">
       <?php 
         include('utils/process_data.php');
+        include('utils/process_file.php');
         include('utils/history_list.php');
       ?>
     </div>

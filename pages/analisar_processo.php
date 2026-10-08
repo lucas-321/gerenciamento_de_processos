@@ -59,7 +59,9 @@
             while($dados = mysqli_fetch_assoc($result_certidoes)){
                 $certidao_id = $dados["id"];
 
-                $btn_certidao = "<span id='certidaoBtn' style='display: none;'>Processo já possui certidão</span>";
+                $btn_certidao = "<span id='certidaoSpan' style='display: none;'>Processo já possui certidão</span>
+                <button id='certidaoBtn' class='form-btn green-btn' style='display: none;' type='button' onclick='criarCertidao()'>Criar Certidão</button>";
+                //Aqui precisei alterar pois processos ocasionalmente em situações específicas podem ter mais de uma certidão, vou deixar assim caso mudem de ideia mais tarde altero aqui
             }
         }else{
             $btn_certidao = "<button id='certidaoBtn' class='form-btn green-btn' style='display: none;' type='button' onclick='criarCertidao()'>Criar Certidão</button>";
@@ -140,6 +142,10 @@
                 <span><b>Observações</b></span>
                 <span><?php echo "$observacoes"; ?></span>
             </div>
+            
+            <?php 
+                include('utils/process_file.php');
+            ?>
 
             <?php if($pendencia){ ?>
             <div class="process-info">
@@ -166,7 +172,7 @@
                     <?php
                         if(!$existe){
                             echo "<label>
-                                    <input type='radio' name='status' value='Vistoria' onclick='mostrarSelect('vistoria')'>Vistoria
+                                    <input type='radio' name='status' value='Vistoria' onclick='mostrarSelect(`vistoria`)'>Vistoria
                                 </label>";
                         }
                     ?>
@@ -304,6 +310,7 @@
             // document.getElementById('despachoBtn').style.display = 'flex';
         } else if (documento === 'certidao') {
             document.getElementById('certidaoBtn').style.display = 'flex';
+            document.getElementById('certidaoSpan').style.display = 'flex';
         }
     }
 
