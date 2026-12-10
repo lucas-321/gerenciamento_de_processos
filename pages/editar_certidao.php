@@ -466,8 +466,17 @@
     }
 
     bkLib.onDomLoaded(function () {
-        new nicEditor({fullPanel:true}).panelInstance('informacoes_adicionais');
-        new nicEditor({fullPanel:true}).panelInstance('endereco');
+        // new nicEditor({fullPanel:true}).panelInstance('informacoes_adicionais');
+        // new nicEditor({fullPanel:true}).panelInstance('endereco');
+
+        // Limitar os botões para os usuários evitarem erros recorrentes
+        new nicEditor({
+            buttonList: ['bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'ol', 'ul', 'indent', 'outdent', 'image', 'upload', 'link', 'unlink', 'fontSize', 'fontFamily', 'fontFormat', 'xhtml']
+        }).panelInstance('informacoes_adicionais'); 
+
+        new nicEditor({
+            buttonList: ['bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'ol', 'ul', 'indent', 'outdent', 'image', 'upload', 'link', 'unlink', 'fontSize', 'fontFamily', 'fontFormat', 'xhtml']
+        }).panelInstance('endereco'); 
 
         exibeCampos(true);
     });

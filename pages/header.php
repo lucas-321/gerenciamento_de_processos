@@ -133,6 +133,9 @@
                                 <li class="subitem">
                                     <a href='registros.php'>Atividades</a>
                                 </li>
+                                <li class="subitem">
+                                    <a href='relatorios_aa.php'>Sintéticos</a>
+                                </li>
 
                             </ul>
                         </li>
